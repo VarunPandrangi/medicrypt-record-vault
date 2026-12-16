@@ -1,36 +1,38 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MediCrypt
 
-## Getting Started
+MediCrypt is Team Backlogged’s Ethereum record-reference prototype. Connect a browser wallet, register a fictional record with a SHA-256 fingerprint or an existing IPFS content identifier, and see the confirmed transaction reflected in the wallet’s record list.
 
-First, run the development server:
+The browser hashes selected files locally. The vault stores the title, notes, content reference, and timestamp on the chain. Use synthetic data because anyone with chain access can read those values.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Run the demo
+
+Use Node.js 22 LTS and a browser wallet that supports custom networks.
+
+1. Install dependencies and start a local Hardhat node.
+
+   ```sh
+   npm ci
+   npm run chain
+   ```
+
+2. In another terminal, deploy the vault.
+
+   ```sh
+   npm run deploy:local
+   ```
+
+3. Copy [`.env.example`](.env.example) to `.env.local` and set `NEXT_PUBLIC_RECORD_VAULT_ADDRESS` to the value printed by the deployment.
+4. Add a wallet network named **Hardhat** with RPC URL `http://127.0.0.1:8545`, chain ID `31337`, and currency symbol `ETH`. Use one of the funded Hardhat accounts in a test wallet profile.
+5. Start the Next.js app with `npm run dev` and open [localhost:3000](http://localhost:3000). Connect the wallet, choose **Use sample data**, then select **Register on chain** and approve the transaction in your wallet.
+
+Restarting the local node resets its chain. Deploy again and update `.env.local` if the vault address changes.
+
+## Validate
+
+```sh
+npm run lint
+npm test
+npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+[`contracts/RecordVault.sol`](contracts/RecordVault.sol) maintains the wallet-indexed record list and emits a registration event. The [Next.js client](src/app/) uses wagmi and viem to read records, request wallet signatures, and refresh the list after a transaction is confirmed.

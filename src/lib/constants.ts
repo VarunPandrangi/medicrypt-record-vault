@@ -1,4 +1,9 @@
-export const CONTRACT_ADDRESS = "0x959E3FfE40cCB591390ec8890085f7cA5847eA8a";
+import { isAddress } from 'viem';
+
+const configuredAddress = process.env.NEXT_PUBLIC_RECORD_VAULT_ADDRESS;
+
+export const CONTRACT_ADDRESS =
+  configuredAddress && isAddress(configuredAddress) ? configuredAddress : undefined;
 
 export const CONTRACT_ABI = [
   {
@@ -129,4 +134,4 @@ export const CONTRACT_ABI = [
     "stateMutability": "nonpayable",
     "type": "function"
   }
-];
+] as const;

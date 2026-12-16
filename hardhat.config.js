@@ -1,11 +1,10 @@
 require("@nomicfoundation/hardhat-toolbox");
 
 module.exports = {
-  defaultNetwork: "tenderly",
   networks: {
-    tenderly: {
-      url: "https://virtual.sepolia.rpc.tenderly.co/11af2dc3-7da1-4963-80bd-9e004cab924e", // use your actual Tenderly URL here
-      chainId: 111555111,
+    localhost: {
+      url: "http://127.0.0.1:8545",
+      chainId: 31337,
     },
   },
   solidity: {

@@ -1,11 +1,3 @@
-/* === Global Scroll Fix === */
-html, body {
-  height: auto;
-  overflow-y: auto;
- /* Dark background for consistency */
-}
-
-
 @import "tailwindcss";
 @import "tw-animate-css";
 
