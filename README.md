@@ -6,6 +6,8 @@ The browser hashes selected files locally. The vault stores the title, notes, co
 
 ![Local vault confirming and checking synthetic document fingerprints](docs/screenshots/local-vault.jpg)
 
+[Inspect the 3D fingerprint vault](docs/screenshots/studio-optics.jpg).
+
 ## Run the demo
 
 Use Node.js 22 LTS and a browser wallet that supports custom networks.

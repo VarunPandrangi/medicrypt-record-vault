@@ -13,6 +13,7 @@ import {
   useWriteContract,
 } from 'wagmi';
 import RecordCard from '@/components/RecordCard/RecordCard';
+import { StudioScene } from '@/components/StudioScene';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -147,7 +148,16 @@ export default function Home() {
           </a>
         </div>
         <div className="vault-diagram" aria-hidden="true">
-          <Fingerprint size={118} strokeWidth={.72} />
+          <StudioScene className="vault-optics">
+            <div className="vault-optics-rig">
+              <div className="vault-glass vault-glass-back" />
+              <div className="vault-glass vault-glass-mid" />
+              <div className="vault-glass vault-glass-front">
+                <Fingerprint size={104} strokeWidth={.75} />
+                <div className="vault-scan" />
+              </div>
+            </div>
+          </StudioScene>
           <span>FILE → SHA-256 → RECORD</span>
         </div>
       </section>
@@ -209,7 +219,7 @@ export default function Home() {
               {isSubmitting ? 'Waiting for confirmation…' : 'Register on chain'}
             </Button>
             {feedback && (
-              <p role={feedback.error ? 'alert' : 'status'} className={feedback.error ? 'text-red-300' : 'text-green-300'}>
+              <p role={feedback.error ? 'alert' : 'status'} className={feedback.error ? 'text-red-300' : 'text-violet-300'}>
                 {feedback.text}
               </p>
             )}
