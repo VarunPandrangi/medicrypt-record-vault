@@ -34,7 +34,7 @@ export default function RecordCard({ title, notes, ipfsHash, timestamp }: Record
   }
 
   return (
-    <Card className="bg-zinc-800 border-zinc-700">
+    <Card className="vault-panel">
       <CardHeader>
         <CardTitle className="break-words">{title}</CardTitle>
       </CardHeader>

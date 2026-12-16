@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className="dark">
-      <body className="bg-zinc-900 text-zinc-100">
+      <body className="vault-page">
         <Providers>{children}</Providers>
       </body>
     </html>

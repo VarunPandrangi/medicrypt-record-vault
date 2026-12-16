@@ -1,5 +1,6 @@
 'use client';
 
+import { ArrowDownToLine, Fingerprint, ShieldCheck } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { hardhat } from 'viem/chains';
 import {
@@ -108,19 +109,13 @@ export default function Home() {
   }
 
   return (
-    <main className="mx-auto max-w-4xl px-5 py-12 sm:px-8">
-      <header className="space-y-4">
-        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">MediCrypt</h1>
-        <p className="text-lg text-zinc-300">Register a synthetic record reference on a local Ethereum chain.</p>
-        <p className="rounded-lg border border-amber-700/60 bg-amber-950/30 p-4 text-sm text-amber-100">
-          Use fictional data. Anyone with chain access can read titles, notes, and references.
-          The application hashes selected files in your browser and keeps their contents on your device.
-          <a className="ml-1 underline" href="/sample-record.txt" download>Download the synthetic file</a>.
-        </p>
-        <div className="flex flex-wrap items-center gap-3">
+    <main className="vault-shell">
+      <header className="vault-bar">
+        <span className="vault-brand"><ShieldCheck size={25} aria-hidden="true" /> MediCrypt</span>
+        <div className="vault-wallet">
           {isConnected ? (
             <>
-              <span className="break-all font-mono text-sm">{address}</span>
+              <span className="vault-address" title={address}>{address?.slice(0, 6)}…{address?.slice(-4)}</span>
               <Button variant="outline" onClick={() => disconnect()}>Disconnect</Button>
             </>
           ) : (
@@ -141,6 +136,23 @@ export default function Home() {
             </Button>
           )}
         </div>
+      </header>
+      <section className="vault-hero" aria-labelledby="vault-heading">
+        <div>
+          <p className="vault-caption">Local Ethereum vault</p>
+          <h1 id="vault-heading">Register and verify<br /> <em>document fingerprints.</em></h1>
+          <p>Prove that a later copy matches the bytes you registered. Files are hashed in your browser.</p>
+          <a className="vault-download" href="/sample-record.txt" download>
+            <ArrowDownToLine size={17} aria-hidden="true" /> Download the synthetic file
+          </a>
+        </div>
+        <div className="vault-diagram" aria-hidden="true">
+          <Fingerprint size={118} strokeWidth={.72} />
+          <span>FILE → SHA-256 → RECORD</span>
+        </div>
+      </section>
+      <div className="vault-notice">
+        <p>Use fictional data. Anyone with chain access can read titles, notes, and references.</p>
         {(connection.error || chainSwitch.error) && (
           <p role="alert" className="text-sm text-red-300">
             {(connection.error || chainSwitch.error)?.message.split('\n')[0]}
@@ -151,11 +163,12 @@ export default function Home() {
             Deploy RecordVault and set NEXT_PUBLIC_RECORD_VAULT_ADDRESS to enable registration.
           </p>
         )}
-      </header>
+      </div>
 
-      <Card className="mt-8 border-zinc-700 bg-zinc-800">
+      <div className="vault-workspace">
+      <Card className="vault-panel">
         <CardHeader className="flex flex-wrap items-center justify-between gap-3">
-          <CardTitle>Register a record</CardTitle>
+          <CardTitle><h2 className="text-xl">Register a record</h2></CardTitle>
           <Button
             type="button"
             variant="outline"
@@ -204,8 +217,8 @@ export default function Home() {
         </CardContent>
       </Card>
 
-      <section className="mt-10 space-y-4">
-        <h2 className="text-2xl font-semibold">Records registered by this wallet</h2>
+      <section className="min-w-0 space-y-4" aria-labelledby="wallet-records">
+        <h2 id="wallet-records" className="text-xl font-semibold">Wallet records</h2>
         {!isReady && <p className="text-zinc-400">Connect to the configured vault to see your records.</p>}
         {isReady && records.isPending && <p role="status" className="text-zinc-400">Loading records…</p>}
         {isReady && records.isError && (
@@ -219,6 +232,7 @@ export default function Home() {
           <RecordCard key={address + '-' + String(record.timestamp) + '-' + index} {...record} />
         ))}
       </section>
+      </div>
       <footer className="mt-12 border-t border-zinc-700 pt-6 text-sm text-zinc-400">Built by Team Backlogged</footer>
     </main>
   );
