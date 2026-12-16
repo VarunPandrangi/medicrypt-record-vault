@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { toHex } from 'viem';
 import { hardhat } from 'viem/chains';
 import {
   useAccount,
@@ -19,14 +18,14 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { CONTRACT_ABI, CONTRACT_ADDRESS } from '@/lib/constants';
+import { fingerprintFile } from '@/lib/fingerprint';
 
 const EMPTY_DRAFT = { title: '', notes: '', reference: '' };
 const SAMPLE_DRAFT = {
   title: 'Synthetic checkup summary',
   notes: 'Fictional record for the MediCrypt demo.',
-  reference: 'sha256:0xc16e98c94a04977e72c8c7b69c658fc1c6c1f5338c0b95960768df58dff3c424',
+  reference: 'sha256:0x423ff3e2a9f0e502b2a8dabbf861846f98998389dcfd1a5feddbe452986a5f12',
 };
-const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const REFERENCE_PATTERN = /^(?:sha256:0x[\da-f]{64}|Qm[1-9A-HJ-NP-Za-km-z]{44}|b[a-z2-7]{20,99})$/;
 
 export default function Home() {
@@ -70,10 +69,6 @@ export default function Home() {
       setFeedback({ text: 'Enter a title and choose either a file or a content reference.', error: true });
       return;
     }
-    if (file && (file.size === 0 || file.size > MAX_FILE_SIZE)) {
-      setFeedback({ text: 'Choose a demo file between 1 byte and 10 MB.', error: true });
-      return;
-    }
     if (reference && !REFERENCE_PATTERN.test(reference)) {
       setFeedback({ text: 'Enter a base32 or CIDv0 IPFS reference, or a SHA-256 fingerprint.', error: true });
       return;
@@ -82,10 +77,7 @@ export default function Home() {
     setIsSubmitting(true);
     setFeedback(undefined);
     try {
-      if (file) {
-        const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
-        reference = 'sha256:' + toHex(new Uint8Array(digest));
-      }
+      if (file) reference = await fingerprintFile(file);
 
       const hash = await writeContractAsync({
         address: CONTRACT_ADDRESS,
@@ -123,6 +115,7 @@ export default function Home() {
         <p className="rounded-lg border border-amber-700/60 bg-amber-950/30 p-4 text-sm text-amber-100">
           Use fictional data. Anyone with chain access can read titles, notes, and references.
           The application hashes selected files in your browser and keeps their contents on your device.
+          <a className="ml-1 underline" href="/sample-record.txt" download>Download the synthetic file</a>.
         </p>
         <div className="flex flex-wrap items-center gap-3">
           {isConnected ? (
@@ -223,7 +216,7 @@ export default function Home() {
         )}
         {isReady && records.data?.length === 0 && <p className="text-zinc-400">This wallet has no records yet.</p>}
         {isReady && records.data?.map((record, index) => (
-          <RecordCard key={String(record.timestamp) + '-' + index} {...record} />
+          <RecordCard key={address + '-' + String(record.timestamp) + '-' + index} {...record} />
         ))}
       </section>
       <footer className="mt-12 border-t border-zinc-700 pt-6 text-sm text-zinc-400">Built by Team Backlogged</footer>

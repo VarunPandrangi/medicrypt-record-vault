@@ -20,4 +20,20 @@ describe("RecordVault", function () {
     expect(await vault.getRecords(otherWallet.address)).to.have.lengthOf(0);
     expect(await vault.connect(otherWallet).getRecords(owner.address)).to.have.lengthOf(1);
   });
+  it("rejects missing references and oversized payloads", async function () {
+    const vault = await ethers.deployContract("RecordVault");
+    const [owner] = await ethers.getSigners();
+    const reference = "sha256:0x" + "ab".repeat(32);
+    for (const [title, notes, content] of [
+      ["", "", reference],
+      ["Title", "", ""],
+      ["a".repeat(401), "", reference],
+      ["Title", "a".repeat(2001), reference],
+      ["Title", "", "a".repeat(101)],
+    ]) {
+      await expect(vault.uploadRecord(title, notes, content))
+        .to.be.revertedWithCustomError(vault, "InvalidRecordLength");
+    }
+    expect(await vault.getRecords(owner.address)).to.have.lengthOf(0);
+  });
 });
