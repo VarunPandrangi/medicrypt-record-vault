@@ -4,11 +4,15 @@ MediCrypt is Team Backlogged’s Ethereum record-reference prototype. Connect a 
 
 The browser hashes selected files locally. The vault stores the title, notes, content reference, and timestamp on the chain. Use synthetic data because anyone with chain access can read those values.
 
-![The MediCrypt workbench and its interactive 3D fingerprint vault](docs/screenshots/studio-optics.jpg)
+![MediCrypt verifying a synthetic file against its reference fingerprint](docs/screenshots/fresh-medicrypt-verify.jpg)
 
 ## Run the demo
 
-Use Node.js 22 LTS and a browser wallet that supports custom networks.
+Use Node.js 22 LTS. To compare a fingerprint without a wallet or local chain, run `npm ci` and `npm run dev` from the repository root. Open the URL printed by Next.js and choose **Run sample check**. A file and any trusted SHA-256 digest can also be compared directly in the browser.
+
+### Register references on the local chain
+
+Use a test browser wallet that supports custom networks.
 
 1. Install dependencies and start a local Hardhat node.
 
@@ -25,7 +29,7 @@ Use Node.js 22 LTS and a browser wallet that supports custom networks.
 
 3. Copy [`.env.example`](.env.example) to `.env.local` and set `NEXT_PUBLIC_RECORD_VAULT_ADDRESS` to the value printed by the deployment.
 4. Add a wallet network named **Hardhat** with RPC URL `http://127.0.0.1:8545`, chain ID `31337`, and currency symbol `ETH`. Use one of the funded Hardhat accounts in a test wallet profile.
-5. Start the Next.js app with `npm run dev` and open [localhost:3000](http://localhost:3000). Connect the wallet, choose **Use sample data**, then select **Register on chain** and approve the transaction in your wallet.
+5. Start the Next.js app with `npm run dev` and open the printed URL. Connect the wallet, open **Register a record**, choose **Use sample data**, and then select **Register on chain** and approve the transaction in your wallet.
 
 Restarting the local node resets its chain. Deploy again and update `.env.local` if the vault address changes.
 

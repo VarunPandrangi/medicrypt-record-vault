@@ -1,6 +1,7 @@
 'use client';
 
 import { ArrowDownToLine, Fingerprint, ShieldCheck } from 'lucide-react';
+import * as Tabs from '@radix-ui/react-tabs';
 import { useState, type FormEvent } from 'react';
 import { hardhat } from 'viem/chains';
 import {
@@ -14,6 +15,7 @@ import {
 } from 'wagmi';
 import RecordCard from '@/components/RecordCard/RecordCard';
 import { StudioScene } from '@/components/StudioScene';
+import { FingerprintCheck } from '@/components/FingerprintCheck';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -31,6 +33,7 @@ const SAMPLE_DRAFT = {
 const REFERENCE_PATTERN = /^(?:sha256:0x[\da-f]{64}|Qm[1-9A-HJ-NP-Za-km-z]{44}|b[a-z2-7]{20,99})$/;
 
 export default function Home() {
+  const [workspaceTab, setWorkspaceTab] = useState('verify');
   const [draft, setDraft] = useState(EMPTY_DRAFT);
   const [file, setFile] = useState<File>();
   const [fileInputKey, setFileInputKey] = useState(0);
@@ -141,8 +144,8 @@ export default function Home() {
       <section className="vault-hero" aria-labelledby="vault-heading">
         <div>
           <p className="vault-caption">Local Ethereum vault</p>
-          <h1 id="vault-heading">Register and verify<br /> <em>document fingerprints.</em></h1>
-          <p>Prove that a later copy matches the bytes you registered. Files are hashed in your browser.</p>
+          <h1 id="vault-heading">Check if a <em>file changed.</em></h1>
+          <p>Compare a document’s SHA-256 fingerprint locally or register a reference on the Hardhat vault.</p>
           <a className="vault-download" href="/sample-record.txt" download>
             <ArrowDownToLine size={17} aria-hidden="true" /> Download the synthetic file
           </a>
@@ -176,6 +179,15 @@ export default function Home() {
       </div>
 
       <div className="vault-workspace">
+      <Tabs.Root className="vault-tools" value={workspaceTab} onValueChange={setWorkspaceTab}>
+        <Tabs.List className="vault-tabs" aria-label="Vault tools">
+          <Tabs.Trigger value="verify">Compare fingerprint</Tabs.Trigger>
+          <Tabs.Trigger value="register">Register a record</Tabs.Trigger>
+        </Tabs.List>
+        <Tabs.Content value="verify">
+          <FingerprintCheck sampleReference={SAMPLE_DRAFT.reference} />
+        </Tabs.Content>
+        <Tabs.Content value="register">
       <Card className="vault-panel">
         <CardHeader className="flex flex-wrap items-center justify-between gap-3">
           <CardTitle><h2 className="text-xl">Register a record</h2></CardTitle>
@@ -226,9 +238,16 @@ export default function Home() {
           </form>
         </CardContent>
       </Card>
+        </Tabs.Content>
+      </Tabs.Root>
 
-      <section className="min-w-0 space-y-4" aria-labelledby="wallet-records">
+      <section className="vault-records min-w-0 space-y-4" aria-labelledby="wallet-records">
         <h2 id="wallet-records" className="text-xl font-semibold">Wallet records</h2>
+        <dl className="vault-session">
+          <div><dt>Network</dt><dd>{isLocalChain ? 'Hardhat · 31337' : 'Hardhat required for registration'}</dd></div>
+          <div><dt>Record vault</dt><dd>{CONTRACT_ADDRESS ? 'Configured' : 'Awaiting local deployment'}</dd></div>
+          {records.data && <div><dt>Records</dt><dd>{records.data.length}</dd></div>}
+        </dl>
         {!isReady && <p className="text-zinc-400">Connect to the configured vault to see your records.</p>}
         {isReady && records.isPending && <p role="status" className="text-zinc-400">Loading records…</p>}
         {isReady && records.isError && (
