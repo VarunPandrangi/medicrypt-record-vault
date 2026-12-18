@@ -4,7 +4,7 @@ MediCrypt is Team Backlogged’s Ethereum record-reference prototype. Connect a 
 
 The browser hashes selected files locally. The vault stores the title, notes, content reference, and timestamp on the chain. Use synthetic data because anyone with chain access can read those values.
 
-![MediCrypt verifying a synthetic file against its reference fingerprint](docs/screenshots/fresh-medicrypt-verify.jpg)
+![MediCrypt Record Vault showing browser fingerprint verification](docs/screenshots/readme-preview.jpg)
 
 ## Run the demo
 
