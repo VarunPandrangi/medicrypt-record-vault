@@ -1,5 +1,7 @@
 # MediCrypt
 
+[Workflow overview](#workflow-overview) · [Quick check](#quick-check) · [Screens and results](#screens-and-results)
+
 MediCrypt is Team Backlogged’s Ethereum record-reference prototype. Connect a browser wallet, register a fictional record with a SHA-256 fingerprint or an existing IPFS content identifier, and see the confirmed transaction reflected in the wallet’s record list.
 
 The browser hashes selected files locally. The vault stores the title, notes, content reference, and timestamp on the chain. Use synthetic data because anyone with chain access can read those values.
@@ -56,3 +58,29 @@ flowchart LR
 ```
 
 The fingerprint can help check that two copies have the same bytes. A match establishes byte identity for this demo.
+
+## Workflow overview
+
+![Document verification workflow](docs/workflow.svg)
+
+1. Select a file.
+2. Calculate SHA-256.
+3. Compare fingerprints.
+4. Read the result.
+
+## Quick check
+
+1. Open the vault page.
+2. Run the sample check.
+3. Confirm that the fingerprint matches.
+4. Select a different file.
+5. Compare it against the same reference.
+6. Confirm that the fingerprint differs.
+
+**Expected result.** The sample returns a match. A different file returns a mismatch.
+
+**If the check fails.** Use a reference fingerprint from a trusted source. Check chain configuration only if you need to register or read a vault record.
+
+## Screens and results
+
+![Local vault and record interface](docs/screenshots/local-vault.jpg)
