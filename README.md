@@ -1,6 +1,6 @@
 # MediCrypt
 
-[Workflow overview](#workflow-overview) · [Quick check](#quick-check) · [Screens and results](#screens-and-results)
+[Workflow overview](#workflow-overview) · [Quick check](#quick-check)
 
 MediCrypt is Team Backlogged’s Ethereum record-reference prototype. Connect a browser wallet, register a fictional record with a SHA-256 fingerprint or an existing IPFS content identifier, and see the confirmed transaction reflected in the wallet’s record list.
 
@@ -34,6 +34,10 @@ Use a test browser wallet that supports custom networks.
 5. Start the Next.js app with `npm run dev` and open the printed URL. Connect the wallet, open **Register a record**, choose **Use sample data**, and then select **Register on chain** and approve the transaction in your wallet.
 
 Restarting the local node resets its chain. Deploy again and update `.env.local` if the vault address changes.
+
+![Run the synthetic file check, then compare a changed file.](docs/screenshots/medicrypt.gif)
+
+![Review the local vault interface before you register a reference.](docs/screenshots/local-vault.jpg)
 
 ## Validate
 
@@ -80,7 +84,3 @@ The fingerprint can help check that two copies have the same bytes. A match esta
 **Expected result.** The sample returns a match. A different file returns a mismatch.
 
 **If the check fails.** Use a reference fingerprint from a trusted source. Check chain configuration only if you need to register or read a vault record.
-
-## Screens and results
-
-![Local vault and record interface](docs/screenshots/local-vault.jpg)
