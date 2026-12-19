@@ -1,13 +1,14 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { fingerprintFile } from '@/lib/fingerprint';
 
 export function FingerprintCheck({ sampleReference }: { sampleReference: string }) {
+  const fileInput = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File>();
   const [reference, setReference] = useState('');
-  const [result, setResult] = useState<{ fingerprint: string; matches: boolean }>();
+  const [result, setResult] = useState<{ name: string; fingerprint: string; matches: boolean }>();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -22,7 +23,7 @@ export function FingerprintCheck({ sampleReference }: { sampleReference: string 
     setBusy(true);
     try {
       const fingerprint = await fingerprintFile(candidate);
-      setResult({ fingerprint, matches: fingerprint === 'sha256:0x' + digest });
+      setResult({ name: candidate.name, fingerprint, matches: fingerprint === 'sha256:0x' + digest });
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : 'The file could not be checked.');
     } finally {
@@ -43,6 +44,8 @@ export function FingerprintCheck({ sampleReference }: { sampleReference: string 
       const response = await fetch('/sample-record.txt');
       if (!response.ok) throw new Error('The sample file could not be loaded.');
       const candidate = new File([await response.blob()], 'sample-record.txt');
+      if (fileInput.current) fileInput.current.value = '';
+      setFile(undefined);
       setReference(sampleReference);
       await check(candidate, sampleReference);
     } catch (failure) {
@@ -60,7 +63,8 @@ export function FingerprintCheck({ sampleReference }: { sampleReference: string 
       </div>
       <div className="space-y-2">
         <Label htmlFor="check-file">File to check</Label>
-        <Input id="check-file" type="file" required disabled={busy} onChange={event => {
+        <Input ref={fileInput} id="check-file" type="file" required disabled={busy} onChange={event => {
+          setError('');
           setFile(event.target.files?.[0]);
           setResult(undefined);
         }} />
@@ -68,6 +72,7 @@ export function FingerprintCheck({ sampleReference }: { sampleReference: string 
       <div className="space-y-2">
         <Label htmlFor="check-reference">Expected SHA-256 fingerprint</Label>
         <Input id="check-reference" value={reference} required disabled={busy} onChange={event => {
+          setError('');
           setReference(event.target.value);
           setResult(undefined);
         }} />
@@ -76,6 +81,7 @@ export function FingerprintCheck({ sampleReference }: { sampleReference: string 
       {error && <p role="alert" className="text-red-300">{error}</p>}
       {result && <div className="vault-proof" role="status">
         <strong>{result.matches ? 'Fingerprint matches' : 'Fingerprint differs'}</strong>
+        <p className="break-all">Checked file · {result.name}</p>
         <code>{result.fingerprint}</code>
       </div>}
     </form>
